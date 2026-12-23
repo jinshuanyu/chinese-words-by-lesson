@@ -33,7 +33,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0 max(12p
 section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 12px}
 #left{display:grid;gap:16px;align-content:start;width:100%;max-width:640px;justify-self:center}
 /* 電腦、橫放平板：左邊選單＋開關＋預覽，右邊固定是語詞 */
-@media(min-width:940px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr}#left{display:contents}#left>section:first-of-type{grid-area:1/1}#left>.sw{grid-area:2/1}#left>section:nth-of-type(2){grid-area:1/2/4/3;align-self:start}#right{grid-area:3/1;position:sticky;top:12px;align-self:start;max-height:calc(100vh - 100px);overflow:auto}}
+@media(min-width:940px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr}#left{display:contents}#left>section:first-of-type{grid-area:1/1}#left>.sw{grid-area:2/1}#left>section:nth-of-type(2){grid-area:1/2/4/3;align-self:start}#right{grid-area:3/1;position:sticky;top:12px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;margin-bottom:82px}}
 .seg{display:flex;border:1.5px solid var(--hot);border-radius:8px;overflow:hidden}
 .seg button{flex:1;min-height:44px;border:0;background:none;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--hot2);color:var(--hot2ink)}
@@ -100,20 +100,23 @@ select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.top h2{margin:0}
 #pages{display:grid;gap:14px}
 #pages svg{display:block;width:100%;height:auto;background:#fff;box-shadow:0 1px 5px #0006}
-.bar{position:fixed;inset:auto 0 0;background:var(--panel);color:var(--ink);box-shadow:0 -1px 0 var(--line),0 -2px 8px #0000000f;padding:10px max(16px,4vw,calc(50% - 660px + 4vw)) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:3}
+.bar{position:fixed;inset:auto 0 0;background:var(--panel);color:var(--ink);box-shadow:0 -1px 0 var(--line),0 -2px 8px #0000000f;padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:3}
 .bar p{margin:0;font-size:15px}.bar div{display:flex;gap:8px;flex:none}
 .bar button,.bar a{min-height:46px;padding:9px 16px;border-radius:8px;border:1.5px solid var(--hot);background:none;color:inherit;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
 .bar #save{background:var(--hot);border-color:var(--hot);color:var(--on)}.bar button:disabled{opacity:.5}
-@media(min-width:940px){.bar a{display:none}}
+/* 電腦、橫放平板：存檔列只佔左欄，接在預覽下面 */
+@media(min-width:940px){.bar a{display:none}.bar{grid-area:3/1;align-self:end;position:sticky;inset:auto auto 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px}}
 </style>
 <section id="right" hidden>
   <div class="top"><h2>預覽</h2><div class="seg" style="width:180px"><button id="vQ" type="button">題目</button><button id="vA" type="button">答案</button></div></div>
   <div id="pages"></div>
 </section>
+<div class="bar" hidden><p id="msg" role="status">載入中…</p><div><a href="#right">預覽</a><button id="save" type="button" disabled>存成 PDF</button></div></div>
 </main>
 <style>
 #legal{max-width:960px;margin:0 auto;padding:8px 16px 36px;text-align:center;color:var(--soft)}
 main.on~#legal{padding-bottom:120px}
+@media(min-width:940px){main.on~#legal{padding-bottom:36px}}
 #legal .cr{font-size:12px;line-height:1.7}
 #legal .cr a{color:inherit;text-decoration:underline}
 #legal .cup{display:inline-block;margin:16px 0 8px;padding:10px 20px;border-radius:9999px;background:linear-gradient(to right,#fbbf24,#f97316);color:#fff;font-weight:500;line-height:1.5;text-decoration:none;box-shadow:0 4px 6px -1px rgba(0,0,0,.1)}
@@ -150,7 +153,6 @@ main.on~#legal{padding-bottom:120px}
     <a href="https://portaly.cc/mamahowma/support" target="_blank" rel="noopener" aria-label="Support"><i class="fa-solid fa-mug-hot fa-xl"></i></a>
   </div>
 </footer>
-<div class="bar" hidden><p id="msg" role="status">載入中…</p><div><a href="#right">預覽</a><button id="save" type="button" disabled>存成 PDF</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -160,7 +162,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const GN=' 一二三四五六';
 const volName=v=>GN[+v[0]]+(v[1]==='1'?'上':'下');
 const ORDV=['11','12','21','22','31','32','41','42','51','52','61','62'];
-let D,fontBuf=null,b64=null,dl=null,past=[],cur=null;
+let D,fontBuf=null,b64=null,dl=null,cur=null;
 let S={pub:'南一',vol:'11',les:[1],txt:'',tk:false,rec:false,pair:false,off:[],pick:{},rot:0,seed:7,view:'Q'};
 const KEY='shengzi-zaoci-v6';
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -309,15 +311,16 @@ function draw(){
     const none='';
     return `<div class="w${off?' off':''}"><a href="${dictURL(c)}" target="_blank" rel="noopener" title="到${REVISED.includes(c)?'重編本':'簡編本'}查「${esc(c)}」">${esc(c)}${r?'<small>認讀</small>':''}</a><div class="chips">${shown.map(chip).join('')}${more}${none}${!ws.length&&on?'':''}</div></div>`;
   }).join('')||'<p class="n">先選課別</p>';
-  if(!T){$('undo').disabled=!past.length;store();return}
+  if(!T){$('undo').disabled=!moved();store();return}
   const ps=cur.sheet.length?layout()(S.view==='A'):[];
   press($('vQ'),S.view==='Q');press($('vA'),S.view==='A');
   $('pages').innerHTML=ps.map(svg).join('')||'<p class="n">還沒有要考的字。</p>';
   $('msg').textContent=cur.sheet.length?`${cur.test.length} 個字・${cur.sheet.length} 個詞`:'還沒有要考的字';
-  $('save').disabled=!cur.sheet.length;$('undo').disabled=!past.length;
+  $('save').disabled=!cur.sheet.length;$('undo').disabled=!moved();
   store();
 }
-function set(o){past.push(JSON.stringify(S));if(past.length>40)past.shift();Object.assign(S,o);draw()}
+function set(o){Object.assign(S,o);draw()}
+const moved=()=>!!(S.rot||S.off.length||Object.keys(S.pick).length||(S.prev||[]).length);   // 詞語和一打開時不同，才能按「復原」
 const pickVol=(o)=>set(Object.assign({les:[],off:[],pick:{},prev:[]},o));
 $('sem').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.s!==S.vol[1])pickVol({vol:S.vol[0]+b.dataset.s})};
 $('grade').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.g!==S.vol[0])pickVol({vol:b.dataset.g+S.vol[1]})};
@@ -331,7 +334,7 @@ $('words').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.getAttribute('aria-pressed')==='true'){const p={...S.pick};delete p[c];set({pick:p,off:[...S.off,c]})}
   else set({pick:{...S.pick,[c]:w},off:S.off.filter(x=>x!==c)})};
 $('again').onclick=()=>{const p={...S.pick};for(const [c] of cur.test)delete p[c];set({pick:p,rot:S.rot+1,prev:cur.items.map(i=>i.w[0])})};
-$('undo').onclick=()=>{if(past.length){S=JSON.parse(past.pop());draw()}};
+$('undo').onclick=()=>set({pick:{},off:[],rot:0,prev:[]});   // 復原：回到這一課一打開的詞，選的課不變
 $('vQ').onclick=()=>{S.view='Q';draw()};$('vA').onclick=()=>{S.view='A';draw()};
 $('save').onclick=async()=>{
   const m=$('msg'),b=$('save');b.disabled=true;
