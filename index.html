@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>生字造詞</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
+<style>
+/* 芫荽沒有「醅」：用芫荽的「醇」「賠」拼出這一個字 */
+@font-face{font-family:"Iansui";src:url("iansui-pei.woff") format("woff");unicode-range:U+9185}
+:root{color-scheme:light dark;--bg:light-dark(#fffefb,#1c1917);--panel:light-dark(#ffffff,#26211d);--ink:light-dark(#1b1b1b,#f5f1ea);--soft:light-dark(#6b7280,#b3a99f);--line:light-dark(#e5e7eb,#3d3631);--hot:#ff7a59;--hot2:light-dark(#ffd9cc,#5c3023);--hot2ink:light-dark(#9a3412,#ffd9cc);--on:#ffffff;--link:light-dark(#0d6efd,#8ab4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Iansui","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:400;line-height:1.1;margin:0}
+h1{font-size:38px}h2{font-size:23px;margin-bottom:10px}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:18px max(12px,4vw) 12px;max-width:1320px;margin:auto;text-align:center}
+header h1{font-size:28px}
+header p{margin:6px 0 0;font-size:15px;color:var(--soft)}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0 max(12px,4vw) 24px;max-width:1320px;margin:auto}
+.bar[hidden],section[hidden],h2[hidden],p[hidden]{display:none!important}
+#words>.w:first-child{border-top:0;padding-top:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 12px}
+#left{display:grid;gap:16px;align-content:start}
+@media(min-width:940px){main.on{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}#right{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 100px);overflow:auto}}
+.seg{display:flex;border:1.5px solid var(--hot);border-radius:8px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:none;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--hot2);color:var(--hot2ink)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.row.sel{display:flex;flex-wrap:wrap;gap:10px}.row.sel label{width:7.5em}
+.chips.pk{display:grid;gap:8px;max-width:420px;margin-bottom:10px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g6,#les{grid-template-columns:repeat(6,minmax(0,1fr))}
+.pk button{justify-content:center;text-align:center;padding:6px 0;font-size:18px}
+#les{display:grid;gap:8px;max-width:420px}
+#les button{justify-content:center;text-align:center;padding:6px 0;font-size:18px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 10px;font-size:16px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.chips a{min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:8px;background:none;cursor:pointer;text-align:left;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.chips button[aria-pressed=true]{background:var(--hot2);border-color:var(--hot);color:var(--hot2ink)}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.ck input{width:22px;height:22px;accent-color:var(--hot);flex:none}
+.n{font-size:14px;color:var(--soft);margin:6px 0}
+.n a{color:inherit}
+</style>
+<header><h1>生字造詞</h1><p id="sub">⏬ 選學期 → 年級 → 版本 → 課別<br>🔍 查看生字造詞，再做填空學習單</p></header>
+<main>
+<div id="left">
+<section aria-label="選範圍">
+  <div class="chips pk g2" id="sem" role="group" aria-label="學期"><button type="button" data-s="1">115 上</button><button type="button" data-s="2">114 下</button></div>
+  <div class="chips pk g6" id="grade" role="group" aria-label="年級"></div>
+  <div class="chips pk g3" id="pubs" role="group" aria-label="版本"><button type="button" data-p="南一">南一</button><button type="button" data-p="康軒">康軒</button><button type="button" data-p="翰林">翰林</button></div>
+  <div class="chips" id="les"></div>
+</section>
+<style>
+#words{display:grid}
+.w{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.w.off .chips button[data-w]{opacity:.6}
+.w>a{font-size:24px;font-weight:600;line-height:40px;text-decoration:none;color:var(--link);align-self:start;border-bottom:2px solid transparent}
+.w>a:hover{border-color:var(--hot)}
+.w .chips{gap:5px}
+.w .chips button{font-size:18px;line-height:1.2;padding:5px 7px;min-height:40px}
+.w .chips .m{font-size:12px;border-style:dashed;color:var(--soft);padding:4px 5px;min-height:40px}
+.w .chips button{white-space:nowrap}
+.w>a{position:relative}
+.w small{position:absolute;left:0;top:33px;font-size:11px;font-weight:400;line-height:1;color:var(--soft);white-space:nowrap}
+.w .chips{align-items:flex-start}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.tools button{min-height:44px;padding:6px 14px;border:1.5px solid var(--hot);border-radius:8px;background:none;cursor:pointer}
+.tools button:disabled{opacity:.4}
+.sw{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 16px;border:2px solid var(--hot);border-radius:12px;background:var(--panel);cursor:pointer;font-size:21px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.knob{flex:none;width:54px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .15s}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .15s}
+.sw input:checked+.knob{background:var(--hot)}.sw input:checked+.knob::after{left:27px}
+.sw input:focus-visible+.knob{outline:3px solid var(--hot);outline-offset:2px}
+</style>
+<section>
+  
+  <div id="tkctl" hidden>
+    <div class="tools"><button id="again" type="button">換一批</button><button id="undo" type="button">復原</button></div>
+  </div>
+  
+  <p class="n" style="margin:0 0 4px">點<span style="color:var(--link)">生字</span>，打開教育部《國語辭典簡編本》</p>
+  <div id="words"></div>
+</section>
+<label class="sw"><input type="checkbox" id="tkOn" role="switch"><span class="knob" aria-hidden="true"></span><span>📝 生字填空學習單</span></label>
+</div>
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.top h2{margin:0}
+#pages{display:grid;gap:14px}
+#pages svg{display:block;width:100%;height:auto;background:#fff;box-shadow:0 1px 5px #0006}
+.bar{position:fixed;inset:auto 0 0;background:var(--panel);color:var(--ink);box-shadow:0 -1px 0 var(--line),0 -2px 8px #0000000f;padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:3}
+.bar p{margin:0;font-size:15px}.bar div{display:flex;gap:8px;flex:none}
+.bar button,.bar a{min-height:46px;padding:9px 16px;border-radius:8px;border:1.5px solid var(--hot);background:none;color:inherit;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+.bar #save{background:var(--hot);border-color:var(--hot);color:var(--on)}.bar button:disabled{opacity:.5}
+@media(min-width:940px){.bar a{display:none}}
+</style>
+<section id="right" hidden>
+  <div class="top"><h2>預覽</h2><div class="seg" style="width:180px"><button id="vQ" type="button">題目</button><button id="vA" type="button">答案</button></div></div>
+  <div id="pages"></div>
+</section>
+</main>
+<style>
+#legal{max-width:960px;margin:0 auto;padding:8px 16px 36px;text-align:center;color:var(--soft)}
+main.on~#legal{padding-bottom:120px}
+#legal .cr{font-size:12px;line-height:1.7}
+#legal .cr a{color:inherit;text-decoration:underline}
+#legal .cup{display:inline-block;margin:16px 0 8px;padding:10px 20px;border-radius:9999px;background:linear-gradient(to right,#fbbf24,#f97316);color:#fff;font-weight:500;line-height:1.5;text-decoration:none;box-shadow:0 4px 6px -1px rgba(0,0,0,.1)}
+#legal .mt{margin:10px 0 6px;font-size:15px}
+#legal .tl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 10px}
+#legal .tl a{padding:6px 14px;background:#dbeafe;color:#1d4ed8;text-decoration:none;border-radius:20px;font-size:17px}
+#legal .ic{display:flex;justify-content:center;gap:8px;margin-top:4px}
+#legal .ic a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:light-dark(#6b86b8,#9db4dd);text-decoration:none}
+#legal .ic a:hover{color:light-dark(#4a669a,#c3d3ef)}
+</style>
+<footer id="legal">
+  <!-- 資料來源與授權 -->
+  <div class="cr">
+    生字清單來自<a href="https://pedia.cloud.edu.tw/Home/CopyRight" target="_blank" rel="noopener">教育雲「教育百科」</a>。<br>
+    詞語和注音來自：中華民國教育部（Ministry of Education, R.O.C.）《國語辭典簡編本》（版本編號：2014_20260929），網址：<a href="https://dict.concised.moe.edu.tw/" target="_blank" rel="noopener">https://dict.concised.moe.edu.tw/</a>，採<a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">創用 CC 姓名標示-禁止改作 3.0 臺灣授權條款</a>（<a href="https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/conciseddict_10312.pdf" target="_blank" rel="noopener">使用說明</a>）。「哏」的注音來自教育部<a href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noopener">《重編國語辭典修訂本》</a>（同一授權條款）。本工具只排序、篩選詞語，沒有修改內容。<br>
+    字型使用<a href="https://github.com/ButTaiwan/iansui" target="_blank" rel="noopener">芫荽 Iansui</a>（<a href="OFL.txt" target="_blank" rel="noopener">SIL OFL 1.1</a>），其中「醅」由本工具以芫荽部件拼成。<br>
+    各連結頁內容與權利皆屬原網站所有。
+  </div>
+  <a class="cup" href="https://portaly.cc/mamahowma/support" target="_blank" rel="noopener">喜歡這個免費工具嗎？ ☕ 請杯咖啡鼓勵我</a>
+  <div class="mt">📖 更多中文工具：</div>
+  <div class="tl">
+    <a href="https://jinshuanyu.github.io/">🧰 全部工具</a>
+    <a href="https://jinshuanyu.github.io/chinese-idioms-by-lesson/">生字筆順成語</a>
+    <a href="https://jinshuanyu.github.io/chinese-quantifiers/">量詞配對</a>
+    <a href="https://jinshuanyu.github.io/bopomofo-game/">注音小達人</a>
+    <a href="https://jinshuanyu.github.io/chinese-character-blossom-finder/">花瓣識字</a>
+    <a href="https://jinshuanyu.github.io/chinese-idioms/">成語學習</a>
+    <a href="https://jinshuanyu.github.io/tw-local-books/">好書推薦</a>
+  </div>
+  <div class="cr">© 2026 Christina Yu. All rights reserved.</div>
+  <div class="ic">
+    <a href="mailto:mamahowma@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope fa-xl"></i></a>
+    <a href="https://www.facebook.com/mamahowma" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook fa-xl"></i></a>
+    <a href="https://portaly.cc/mamahowma/support" target="_blank" rel="noopener" aria-label="Support"><i class="fa-solid fa-mug-hot fa-xl"></i></a>
+  </div>
+</footer>
+<div class="bar" hidden><p id="msg" role="status">載入中…</p><div><a href="#right">預覽</a><button id="save" type="button" disabled>存成 PDF</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), NUM='零一二三四五六七八九十'.split('').concat('十一','十二','十三','十四','十五','十六');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const GN=' 一二三四五六';
+const volName=v=>GN[+v[0]]+(v[1]==='1'?'上':'下');
+const ORDV=['11','12','21','22','31','32','41','42','51','52','61','62'];
+let D,fontBuf=null,b64=null,dl=null,past=[],cur=null;
+let S={pub:'南一',vol:'11',les:[1],txt:'',tk:false,rec:false,pair:false,off:[],pick:{},rot:0,seed:7,view:'Q'};
+const KEY='shengzi-zaoci-v6';
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ls=()=>D.vols[S.pub+S.vol]||[];
+const lesName=n=>n===0?'魔法文字':'第'+NUM[n]+'課';
+const low=()=>+S.vol[0]<=2;
+const REVISED='哏';              // 簡編本沒收的字，改連《重編國語辭典修訂本》
+const dictURL=c=>'https://dict.'+(REVISED.includes(c)?'revised':'concised')+'.moe.edu.tw/search.jsp?md=1&word='+encodeURIComponent(c);
+/* ---- 字和詞 ---- */
+const words=c=>(D.c[c]||[]).map(i=>D.w[i]);
+function pool(){                 // [字, 是否認讀]
+  const out=[],seen=new Set(),add=(c,r)=>{if(!seen.has(c)){seen.add(c);out.push([c,r])}};
+  const L=ls().filter(l=>S.les.includes(l[0]));
+  for(const l of L)for(const c of l[2])add(c,false);
+  for(const l of L)for(const c of l[3])add(c,true);
+  return out;
+}
+function rnd(seed){let a=seed*2654435761>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function make(){
+  const test=pool().filter(([c])=>!S.off.includes(c)), W=new Set(test.filter(t=>!t[1]).map(t=>t[0])), R=new Set(test.filter(t=>t[1]).map(t=>t[0]));
+  const prev=new Set(S.prev||[]);
+  const cand0=c=>{const w=words(c);return w.length?w:(D.s[c]?[[c,D.s[c],1]]:[])};
+  const cand=c=>{const a=cand0(c),f=a.filter(x=>!prev.has(x[0]));return f.length?f.concat(a.filter(x=>prev.has(x[0]))):a};
+  const ok=x=>x[2]===1&&(!low()||x[0].length<=3);
+  const inTest=x=>[...new Set(x[0])].filter(k=>W.has(k)||R.has(k));
+  const used=new Set(),covered=new Set(),items=[];
+  const add=(c,w)=>{if(!used.has(w[0])){used.add(w[0]);items.push({c,w})}for(const k of inTest(w))covered.add(k)};
+  for(const [c] of test){const w=S.pick[c]&&cand0(c).find(x=>x[0]===S.pick[c]);if(w)add(c,w)}
+  if(false){
+    const ro=rnd(S.rot+1),opts=c=>cand(c).slice(0,20).filter(x=>!prev.has(x[0])&&ok(x)&&x[0].length<=3&&inTest(x).length>1&&inTest(x).every(k=>!covered.has(k)));
+    for(;;){
+      const cs=test.map(t=>t[0]).filter(c=>!covered.has(c)).map(c=>[c,opts(c)]).filter(a=>a[1].length).sort((a,b)=>a[1].length-b[1].length);
+      if(!cs.length)break;
+      const [c,o]=cs[0],top=Math.max(...o.map(x=>inTest(x).length)),best=o.filter(x=>inTest(x).length===top);
+      add(c,best[S.rot?Math.floor(ro()*best.length):0]);
+    }
+  }
+  for(const [c] of test){
+    if(S.pick[c]||(S.pair&&covered.has(c)))continue;
+    const o=cand(c),pri0=o.filter(ok),pri=[...pri0.filter(x=>x[0].length<=3),...pri0.filter(x=>x[0].length>3)],k=pri.length?S.rot%Math.min(pri.length,6):0,q=[...pri.slice(k),...pri.slice(0,k),...o];
+    const clash=x=>inTest(x).some(y=>y!==c);
+    const w=q.find(x=>!used.has(x[0])&&!clash(x))||q.find(x=>!used.has(x[0]));
+    if(w)add(c,w);
+  }
+  for(const it of items)it.cells=[...it.w[0]].map((h,i)=>({h,z:it.w[1].split(' ')[i],m:W.has(h)?'blank':R.has(h)?'trace':'print'}));
+  const r=rnd(S.seed),sh=items.slice();
+  for(let i=sh.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}
+  return {items,sheet:sh,test};
+}
+function title(){
+  const L=ls().filter(l=>S.les.includes(l[0])), more=[...S.txt].some(c=>D.c[c]&&!L.some(l=>l[2].includes(c)));
+  const t=S.pub+volName(S.vol)+' ', add=more?(L.length?' 加練':' 加強練習'):'';
+  if(!L.length)return t.trim()+add;
+  const long=t+L.map(l=>lesName(l[0])+(l[1]&&l[0]?' '+l[1].replace(/[^\u4e00-\u9fff\u{20000}-\u{2FFFF}]+/gu,' ').trim():'')).join(' ')+add;
+  if(long.length<=30)return long;
+  const rg=[];for(const n of L.map(l=>l[0])){const g=rg[rg.length-1];if(g&&n===g[1]+1&&n>0)g[1]=n;else rg.push([n,n])}
+  return t+rg.map(([a,b])=>a===0&&b===0?'魔法文字':a===b?lesName(a):'第'+NUM[a]+'至'+NUM[b]+'課').join(' ')+add;
+}
+
+/* ---- 版面（mm，y 向下）---- */
+function layout(){
+  const {sheet}=cur, lo=low(), C=lo?20:18, Z=lo?8:7.5, N=lo?5:6, GX=lo?6:5, zs=lo?4.2:3.9, st=lo?4.6:4.2, ts=lo?3.2:3, GW=4,TOP=18,BOT=283;
+  const pages=[];let cols=[[]],y=TOP;
+  for(const it of sheet){const h=it.cells.length*C;
+    if(cols[cols.length-1].length&&y+h>BOT){if(cols.length===N){pages.push(cols);cols=[]}cols.push([]);y=TOP}
+    cols[cols.length-1].push([it,y]);y+=h+GW;}
+  pages.push(cols);
+  const XR=210-(210-(N*(C+Z)+(N-1)*GX))/2, T=title();
+  return ans=>pages.map((cs,pi)=>{
+    const L=[],G=[];
+    const mid=(ch,x,y,s,box,col)=>{const b=box?D.box[ch]:D.guo;G.push([ch,x-(box?(b[0]+b[2])/2:.5)*s,y+(b[1]+b[3])/2*s,s,col||0])};
+    let ly=16;const lab=T+(pages.length>1?' 第'+NUM[pi+1]+'頁':'')+(ans?' 答案':'');
+    for(const ch of lab){if(ch===' '){ly+=3;continue}mid(ch,200,ly,5);ly+=5.6}
+    if(!ans&&pi===0){
+      const need=11+34+11+26+8+5*7.2, right=ly+6+need<=287, fx=right?200:(210-XR)/2+.5;let fy=right?ly+6:16;
+      const field=(t,h)=>{for(const ch of t){mid(ch,fx,fy,4.2);fy+=4.8}fy+=1;L.push(['f',fx-4.5,fy,9,h]);fy+=h+5};
+      field('姓名',34);field('日期',26);fy+=2;
+      for(let i=0;i<5;i++){L.push(['s',fx,fy+3,3.1]);fy+=7.2}
+    }
+    cs.forEach((col,ci)=>{const x=XR-(ci+1)*(C+Z)-ci*GX;
+      for(const [it,y0] of col)it.cells.forEach((k,i)=>{const y=y0+i*C,cx=x+C/2,cy=y+C/2;
+        L.push(['d',cx,y,cx,y+C],['d',x,cy,x+C,cy],['c',cx,cy,C*.4],['r',x,y,C+Z,C],['l',x+C,y,x+C,y+C]);
+        if(ans||k.m==='print')mid(k.h,cx,cy,C*.78);
+        else if(k.m==='trace')mid(k.h,cx,cy,C*.78,0,190);
+        if(ans||k.m!=='trace'){
+          let s=k.z,tone='';if('ˊˇˋ'.includes(s.slice(-1))){tone=s.slice(-1);s=s.slice(0,-1)}
+          const nt=s[0]==='˙';if(nt)s=s.slice(1);
+          const n=s.length,sx=x+C+Z*.4,t0=cy-st*(n-1)/2;
+          if(nt)mid('˙',sx,t0-st*.75,zs,1);
+          [...s].forEach((q,j)=>mid(q,sx,t0+j*st,zs,1));
+          if(tone)mid(tone,x+C+Z*.74,t0+(n-1)*st-.3*st,ts,1);
+        }})});
+    return {L,G};});
+}
+const f2=n=>+n.toFixed(3);
+const star=(x,y,R)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?R*.42:R;return [x+q*Math.cos(a),y+q*Math.sin(a)]});
+function svg(p){
+  const o={d:'',l:'',r:'',c:'',f:'',s:''};
+  for(const a of p.L){
+    if(a[0]==='c')o.c+=`<circle cx="${f2(a[1])}" cy="${f2(a[2])}" r="${f2(a[3])}"/>`;
+    else if(a[0]==='f')o.f+=`<rect x="${f2(a[1])}" y="${f2(a[2])}" width="${a[3]}" height="${a[4]}" rx="1"/>`;
+    else if(a[0]==='s')o.s+=`<polygon points="${star(a[1],a[2],a[3]).map(q=>q.map(f2).join(',')).join(' ')}"/>`;
+    else if(a[0]==='r')o.r+=`<rect x="${f2(a[1])}" y="${f2(a[2])}" width="${a[3]}" height="${a[4]}"/>`;
+    else o[a[0]]+=`M${f2(a[1])} ${f2(a[2])}L${f2(a[3])} ${f2(a[4])}`}
+  return `<svg viewBox="0 0 210 297" role="img" aria-label="考卷預覽"><g fill="none" stroke="#ccc" stroke-width=".14" stroke-dasharray=".42">${o.c}<path d="${o.d}"/></g><g fill="none" stroke="#9e9e9e" stroke-width=".28">${o.r}<path stroke-width=".18" d="${o.l}"/></g><g fill="none" stroke="#555" stroke-width=".3">${o.f}${o.s}</g><g font-family="Iansui">${p.G.map(g=>`<text x="${f2(g[1])}" y="${f2(g[2])}" font-size="${f2(g[3])}" fill="rgb(${g[4]},${g[4]},${g[4]})">${esc(g[0])}</text>`).join('')}</g></svg>`;
+}
+function pdf(){
+  const doc=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  if(!b64){const u=new Uint8Array(fontBuf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));b64=btoa(s)}
+  doc.addFileToVFS('iansui.ttf',b64);doc.addFont('iansui.ttf','Iansui','normal');doc.setFont('Iansui','normal');
+  const mk=layout();let first=true;
+  for(const p of [...mk(false),...mk(true)]){
+    if(!first)doc.addPage();first=false;
+    for(const a of p.L){
+      if(a[0]==='f'||a[0]==='s'){doc.setLineDashPattern([],0);doc.setDrawColor(85);doc.setLineWidth(.3);
+        if(a[0]==='f')doc.roundedRect(a[1],a[2],a[3],a[4],1,1);
+        else{const q=star(a[1],a[2],a[3]);doc.lines(q.slice(1).map((v,i)=>[v[0]-q[i][0],v[1]-q[i][1]]),q[0][0],q[0][1],[1,1],'S',true)}
+        continue}
+      doc.setLineDashPattern(a[0]==='d'||a[0]==='c'?[.42,.42]:[],0);
+      doc.setDrawColor(a[0]==='d'||a[0]==='c'?204:158);doc.setLineWidth(a[0]==='r'?.28:a[0]==='l'?.18:.14);
+      if(a[0]==='c')doc.circle(a[1],a[2],a[3]);else if(a[0]==='r')doc.rect(a[1],a[2],a[3],a[4]);else doc.line(a[1],a[2],a[3],a[4]);
+    }
+    for(const g of p.G){doc.setTextColor(g[4]);doc.setFontSize(g[3]*72/25.4);doc.text(g[0],g[1],g[2])}
+  }
+  return doc;
+}
+
+/* ---- 畫面 ---- */
+const open={};
+const press=(e,b)=>e.setAttribute('aria-pressed',b);
+function draw(){
+  const T=S.tk;$('tkOn').checked=T;$('tkctl').hidden=!T;$('right').hidden=!T;document.querySelector('.bar').hidden=!T;document.querySelector('main').classList.toggle('on',T);
+  
+  
+  for(const b of $('sem').children)press(b,b.dataset.s===S.vol[1]);
+  $('grade').innerHTML=[1,2,3,4,5,6].map(g=>`<button type="button" data-g="${g}" aria-pressed="${+S.vol[0]===g}">${GN[g]}</button>`).join('');
+  for(const b of $('pubs').children)press(b,b.dataset.p===S.pub);
+  $('les').innerHTML=ls().map(l=>`<button type="button" data-n="${l[0]}" aria-pressed="${S.les.includes(l[0])}" title="${lesName(l[0])} ${esc(l[1])}" aria-label="${lesName(l[0])} ${esc(l[1])}">${l[0]===0?'魔法':l[0]}</button>`).join('');
+  
+  cur=make();
+  const by={};for(const i of cur.items)for(const k of i.w[0])if(!by[k])by[k]=i;for(const i of cur.items)by[i.c]=i;
+  $('words').innerHTML=pool().map(([c,r])=>{
+    const off=S.off.includes(c), ws=words(c), n=open[c]?ws.length:4, on=!off&&by[c]?by[c].w[0]:'', onw=on?(ws.find(w=>w[0]===on)||by[c].w):null, shown=(onw?[onw,...ws.filter(w=>w[0]!==on)]:ws).slice(0,n);
+    const chip=w=>`<button type="button" class="pick" data-c="${esc(c)}" data-w="${esc(w[0])}" aria-pressed="${w[0]===on}" title="${esc(w[1])}">${esc(w[0])}</button>`;
+    const tot=onw&&!ws.some(w=>w[0]===on)?ws.length+1:ws.length, more=open[c]&&tot>4?`<button type="button" class="m" data-less="${esc(c)}">收起</button>`:tot>n?`<button type="button" class="m" data-more="${esc(c)}">更多</button>`:'';
+    const none='';
+    return `<div class="w${off?' off':''}"><a href="${dictURL(c)}" target="_blank" rel="noopener" title="到${REVISED.includes(c)?'重編本':'簡編本'}查「${esc(c)}」">${esc(c)}${r?'<small>認讀</small>':''}</a><div class="chips">${shown.map(chip).join('')}${more}${none}${!ws.length&&on?'':''}</div></div>`;
+  }).join('')||'<p class="n">先選課別</p>';
+  if(!T){$('undo').disabled=!past.length;store();return}
+  const ps=cur.sheet.length?layout()(S.view==='A'):[];
+  press($('vQ'),S.view==='Q');press($('vA'),S.view==='A');
+  $('pages').innerHTML=ps.map(svg).join('')||'<p class="n">還沒有要考的字。</p>';
+  $('msg').textContent=cur.sheet.length?`${cur.test.length} 個字・${cur.sheet.length} 個詞`:'還沒有要考的字';
+  $('save').disabled=!cur.sheet.length;$('undo').disabled=!past.length;
+  store();
+}
+function set(o){past.push(JSON.stringify(S));if(past.length>40)past.shift();Object.assign(S,o);draw()}
+const pickVol=(o)=>set(Object.assign({les:[],off:[],pick:{},prev:[]},o));
+$('sem').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.s!==S.vol[1])pickVol({vol:S.vol[0]+b.dataset.s})};
+$('grade').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.g!==S.vol[0])pickVol({vol:b.dataset.g+S.vol[1]})};
+$('pubs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.p!==S.pub)pickVol({pub:b.dataset.p})};
+$('les').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;set({les:S.les.includes(n)?S.les.filter(x=>x!==n):[...S.les,n].sort((a,b)=>a-b)})};
+$('tkOn').onchange=e=>{S.tk=e.target.checked;draw()};
+$('words').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.more){open[b.dataset.more]=1;draw();return}
+  if(b.dataset.less){delete open[b.dataset.less];draw();return}
+  const c=b.dataset.c,w=b.dataset.w;if(!c)return;
+  if(b.getAttribute('aria-pressed')==='true'){const p={...S.pick};delete p[c];set({pick:p,off:[...S.off,c]})}
+  else set({pick:{...S.pick,[c]:w},off:S.off.filter(x=>x!==c)})};
+$('again').onclick=()=>{const p={...S.pick};for(const [c] of cur.test)delete p[c];set({pick:p,rot:S.rot+1,prev:cur.items.map(i=>i.w[0])})};
+$('undo').onclick=()=>{if(past.length){S=JSON.parse(past.pop());draw()}};
+$('vQ').onclick=()=>{S.view='Q';draw()};$('vA').onclick=()=>{S.view='A';draw()};
+$('save').onclick=async()=>{
+  const m=$('msg'),b=$('save');b.disabled=true;
+  try{
+    if(!fontBuf){m.textContent='載入字型中…';const r=await fetch('iansui.ttf');if(!r.ok)throw 0;fontBuf=await r.arrayBuffer()}
+    const doc=pdf(),name=title().replace(/ /g,'_')+'_新詞填空.pdf';
+    if(dl){await dl.save({filename:name,data:doc.output('blob')})}else doc.save(name);
+    m.textContent='PDF 存好了！列印請選「實際大小」';
+  }catch(e){m.textContent=e&&e.code==='declined'?'沒有存檔，要的話再按一次。':e&&e.code==='host_unavailable'?'這個 App 不能存檔，請用瀏覽器打開':'存檔沒成功，請再試一次'}
+  b.disabled=false;
+};
+(async()=>{
+  try{D=await fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){$('msg').textContent='詞庫沒有載入，請重新整理';return}
+  {const m=new Date().getMonth()+1;S.vol='1'+(m>=8||m===1?'1':'2')}
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&D.vols[s.pub+s.vol])Object.assign(S,s)}catch(e){}
+  const hot=window.claude&&claude.hot;
+  if(hot&&hot.snapshot)hot.snapshot(()=>S);
+  if(hot&&hot.data&&hot.data.pub&&D.vols[hot.data.pub+hot.data.vol])Object.assign(S,hot.data);
+  S.txt='';draw();
+  window.__set=set;window.__pdf=()=>pdf();window.__font=async()=>{if(!fontBuf)fontBuf=await fetch('iansui.ttf').then(r=>r.arrayBuffer())};
+  if(window.claude&&claude.use){try{dl=await claude.use('downloads')}catch(e){}}
+})();
+}
+</script>
+</body>
+</html>
