@@ -202,7 +202,7 @@ function make(){
   }
   for(const [c] of test){
     if(S.pick[c]||(S.pair&&covered.has(c)))continue;
-    const o=cand(c),pri0=o.filter(ok),pri=[...pri0.filter(x=>x[0].length<=3),...pri0.filter(x=>x[0].length>3)],k=pri.length?S.rot%Math.min(pri.length,6):0,q=[...pri.slice(k),...pri.slice(0,k),...o];
+    const pri0=cand0(c).filter(ok),pri=[...pri0.filter(x=>x[0].length<=3),...pri0.filter(x=>x[0].length>3)],k=pri.length?S.rot%Math.min(pri.length,6):0,turn=[...pri.slice(k),...pri.slice(0,k)],q=[...turn.filter(x=>!prev.has(x[0])),...turn.filter(x=>prev.has(x[0])),...cand(c)];   // 剛出過的詞排最後，每按一次「換一批」都會換
     const clash=x=>inTest(x).some(y=>y!==c);
     const w=q.find(x=>!used.has(x[0])&&!clash(x))||q.find(x=>!used.has(x[0]));
     if(w)add(c,w);
